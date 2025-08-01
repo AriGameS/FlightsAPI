@@ -1,8 +1,8 @@
-# Israeli Flight Information API
+up# Israeli Flight Information API
 
 A Flask-based REST API that provides real-time flight information for Israeli airports, primarily Ben Gurion International Airport. The API scrapes data from the Israel Airports Authority (IAA) website and includes fallback options for third-party aviation APIs.
 
-## 🚀 Features
+## Features
 
 - **Real-time Flight Data**: Get live arrivals and departures from Ben Gurion Airport
 - **Multiple Data Sources**: Primary scraper with Aviation Edge API fallback
@@ -13,25 +13,21 @@ A Flask-based REST API that provides real-time flight information for Israeli ai
 - **Health Checks**: Built-in health monitoring
 - **Configuration Management**: Environment-based configuration
 
-## 📋 API Endpoints
+## API Endpoints
 
 ### Core Endpoints
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `GET` | `/` | API information and available endpoints |
-| `GET` | `/health` | Health check with cache status |
-| `GET` | `/flights/arrivals` | Get arriving flights |
-| `GET` | `/flights/departures` | Get departing flights |
-| `GET` | `/flights/{flight_number}` | Get specific flight information |
+- `GET /` - API information and available endpoints
+- `GET /health` - Health check with cache status
+- `GET /flights/arrivals` - Get arriving flights
+- `GET /flights/departures` - Get departing flights  
+- `GET /flights/{flight_number}` - Get specific flight information
 
 ### Management Endpoints
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `GET` | `/cache/info` | Cache statistics and information |
-| `POST` | `/cache/clear` | Clear all cached data |
-| `GET` | `/config` | API configuration information |
+- `GET /cache/info` - Cache statistics and information
+- `POST /cache/clear` - Clear all cached data
+- `GET /config` - API configuration information
 
 ### Query Parameters
 
@@ -39,14 +35,14 @@ A Flask-based REST API that provides real-time flight information for Israeli ai
 - `per_page` - Items per page (default: 50, max: 100)
 - `mock` - Use mock data instead of live data (default: false)
 
-## 🔧 Quick Start
+## Quick Start
 
 ### Using Docker Compose (Recommended)
 
-1. Clone the repository:
+1. Clone and navigate to the project:
 ```bash
-git clone https://github.com/YOUR_USERNAME/israeli-flight-api.git
-cd israeli-flight-api
+git clone <repository-url>
+cd API-Project
 ```
 
 2. Start the services:
@@ -56,7 +52,7 @@ docker-compose up -d
 
 3. Test the API:
 ```bash
-curl http://localhost:3000/health
+curl http://localhost:5000/health
 ```
 
 ### Manual Installation
@@ -66,7 +62,7 @@ curl http://localhost:3000/health
 pip install -r requirements.txt
 ```
 
-2. Start Redis (optional):
+2. Start Redis (optional, will fallback to in-memory cache):
 ```bash
 redis-server
 ```
@@ -76,55 +72,7 @@ redis-server
 python app.py
 ```
 
-## 📊 Example Usage
-
-### Get Flight Arrivals
-```bash
-curl "http://localhost:3000/flights/arrivals?page=1&per_page=10"
-```
-
-### Get Specific Flight
-```bash
-curl "http://localhost:3000/flights/LY315"
-```
-
-### Use Mock Data for Testing
-```bash
-curl "http://localhost:3000/flights/departures?mock=true"
-```
-
-## 📝 Response Format
-
-### Flight Object
-```json
-{
-  "flight_number": "LY315",
-  "airline": "EL AL",
-  "flight_type": "departure",
-  "scheduled_time": "2025-01-31T14:30:00",
-  "actual_time": "2025-01-31T14:35:00",
-  "estimated_time": null,
-  "status": "departed",
-  "origin": "Tel Aviv",
-  "destination": "New York",
-  "terminal": "Terminal 3",
-  "gate": "Gate 15",
-  "aircraft_type": "Boeing 777"
-}
-```
-
-### Paginated Response
-```json
-{
-  "flights": [...],
-  "total_count": 45,
-  "page": 1,
-  "per_page": 10,
-  "last_updated": "2025-01-31T12:00:00"
-}
-```
-
-## ⚙️ Configuration
+## Configuration
 
 Configure the API using environment variables:
 
@@ -149,7 +97,64 @@ Configure the API using environment variables:
 - `MAX_PER_PAGE` - Maximum items per page (default: 100)
 - `DEFAULT_PER_PAGE` - Default items per page (default: 50)
 
-## 🏗️ Architecture
+### Scraper Configuration
+- `SCRAPER_TIMEOUT` - HTTP request timeout (default: 10)
+
+## Example Usage
+
+### Get Flight Arrivals
+```bash
+curl "http://localhost:5000/flights/arrivals?page=1&per_page=10"
+```
+
+### Get Specific Flight
+```bash
+curl "http://localhost:5000/flights/LY315"
+```
+
+### Use Mock Data for Testing
+```bash
+curl "http://localhost:5000/flights/departures?mock=true"
+```
+
+## Response Format
+
+### Flight Object
+```json
+{
+  "flight_number": "LY315",
+  "airline": "EL AL",
+  "flight_type": "departure",
+  "scheduled_time": "2025-01-15T14:30:00",
+  "actual_time": "2025-01-15T14:35:00",
+  "estimated_time": null,
+  "status": "departed",
+  "origin": "Tel Aviv",
+  "destination": "New York",
+  "terminal": "Terminal 3",
+  "gate": "Gate 15",
+  "aircraft_type": "Boeing 777"
+}
+```
+
+### Paginated Response
+```json
+{
+  "flights": [...],
+  "total_count": 45,
+  "page": 1,
+  "per_page": 10,
+  "last_updated": "2025-01-15T12:00:00"
+}
+```
+
+## Data Sources
+
+1. **Primary**: Israel Airports Authority (IAA) website scraper
+2. **Fallback**: Aviation Edge API (requires API key)
+3. **Development**: Mock data generator
+
+## Architecture
 
 ```
 ├── app.py                 # Main Flask application
@@ -165,36 +170,21 @@ Configure the API using environment variables:
 ├── requirements.txt       # Python dependencies
 ├── Dockerfile            # Container definition
 ├── docker-compose.yml    # Multi-service setup
-└── README.md             # Documentation
+└── README.md             # This file
 ```
 
-## 🎯 Data Sources
-
-1. **Primary**: Israel Airports Authority (IAA) website scraper
-2. **Fallback**: Aviation Edge API (requires API key)
-3. **Development**: Mock data generator
-
-## 🔍 Monitoring
-
-The API includes built-in health checks and monitoring:
-
-- Health endpoint provides service status and cache information
-- Comprehensive logging with configurable levels
-- Docker health checks for container orchestration
-- Redis connection monitoring with fallback handling
-
-## 🚧 Development
+## Development
 
 ### Running Tests
 ```bash
 # Test with mock data
-curl "http://localhost:3000/flights/arrivals?mock=true"
+curl "http://localhost:5000/flights/arrivals?mock=true"
 
 # Check health status
-curl "http://localhost:3000/health"
+curl "http://localhost:5000/health"
 
 # View cache information
-curl "http://localhost:3000/cache/info"
+curl "http://localhost:5000/cache/info"
 ```
 
 ### Building Docker Image
@@ -209,25 +199,30 @@ export LOG_LEVEL=DEBUG
 python app.py
 ```
 
-## ⚠️ Limitations
+## Monitoring
+
+The API includes built-in health checks and monitoring:
+
+- Health endpoint provides service status and cache information
+- Comprehensive logging with configurable levels
+- Docker health checks for container orchestration
+- Redis connection monitoring with fallback handling
+
+## Limitations
 
 - Primary data source depends on IAA website structure
 - Rate limiting not implemented (relies on caching)
 - Currently focused on Ben Gurion Airport (TLV)
 - Aviation Edge API requires paid subscription for production use
 
-## 🤝 Contributing
+## Contributing
 
 1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add some amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
+2. Create a feature branch
+3. Make your changes
+4. Test thoroughly
+5. Submit a pull request
 
-## 📄 License
+## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 📞 Support
-
-If you encounter any issues or have questions, please [open an issue](https://github.com/YOUR_USERNAME/israeli-flight-api/issues) on GitHub.# FlightsAPI
+This project is open source and available under the MIT License.
