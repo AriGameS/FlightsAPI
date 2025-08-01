@@ -1,0 +1,54 @@
+version: '3.8'
+
+services:
+  api:
+    build: .
+    ports:
+      - "3000:5000"
+    environment:
+      - DEBUG=false
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - LOG_LEVEL=INFO
+      - CACHE_DEFAULT_TTL=300
+      - FLIGHT_CACHE_TTL=180
+      - USE_MOCK_DATA=false
+      - MAX_PER_PAGE=100
+      - DEFAULT_PER_PAGE=50
+      # Optional: Set Aviation Edge API key
+      # - AVIATION_EDGE_API_KEY=your_api_key_here
+    depends_on:
+      - redis
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import requests; requests.get('http://localhost:5000/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - flight-api-network
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    networks:
+      - flight-api-network
+
+volumes:
+  redis_data:
+    driver: local
+
+networks:
+  flight-api-network:
+    driver: bridge

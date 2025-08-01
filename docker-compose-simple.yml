@@ -1,0 +1,13 @@
+version: '3.8'
+
+services:
+  api:
+    build: .
+    ports:
+      - "3000:5000"
+    environment:
+      - DEBUG=false
+      - LOG_LEVEL=INFO
+      - USE_MOCK_DATA=true
+      - REDIS_HOST=localhost
+    restart: unless-stopped

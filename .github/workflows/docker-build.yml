@@ -1,0 +1,67 @@
+name: Docker Build and Test
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+      
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v2
+      
+    - name: Build Docker image
+      run: |
+        docker build -t israeli-flight-api:test .
+        
+    - name: Test Docker image
+      run: |
+        # Start the container
+        docker run -d -p 3000:5000 --name test-api israeli-flight-api:test
+        
+        # Wait for container to start
+        sleep 10
+        
+        # Test health endpoint
+        curl -f http://localhost:3000/health || exit 1
+        
+        # Test mock data endpoint
+        curl -f "http://localhost:3000/flights/arrivals?mock=true" || exit 1
+        
+        # Stop container
+        docker stop test-api
+        docker rm test-api
+        
+  docker-compose-test:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+      
+    - name: Test Docker Compose
+      run: |
+        # Start services
+        docker-compose up -d
+        
+        # Wait for services to be ready
+        sleep 30
+        
+        # Test API health
+        curl -f http://localhost:3000/health || exit 1
+        
+        # Test with mock data
+        curl -f "http://localhost:3000/flights/arrivals?mock=true" || exit 1
+        
+        # Check logs
+        docker-compose logs
+        
+        # Stop services
+        docker-compose down
